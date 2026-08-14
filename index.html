@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>自我 · 他人 —— 你眼中的我，和我眼中的自己</title>
+<meta name="description" content="邀请不同关系圈层的朋友匿名评价你，对比自我认知与他人印象，看见认知的缝隙。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" />
+<style>/* 内联关键样式由 styles.css 提供 */</style>
+<link rel="stylesheet" href="styles.css?v=16" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="spike" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.5 4.5l15 15M19.5 4.5l-15 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol></svg>
+<div class="appbar">
+  <div class="appbar-in">
+    <button class="brand" onclick="SV.go('launch')" title="返回首页"><svg class="spike" viewBox="0 0 24 24" aria-hidden="true"><use href="#spike"/></svg><span class="brand-main">镜中我</span></button>
+    <button class="backbtn" id="topback" style="display:none" onclick="SV.back()">← 返回</button>
+    <div class="appbar-account" id="account-area"></div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- 首页 -->
+  <section class="view active" id="view-launch">
+    <div class="hero">
+      <p class="eyebrow"><svg class="spike spike-coral" viewBox="0 0 24 24" aria-hidden="true"><use href="#spike"/></svg>Self vs Others</p>
+      <h1>你眼中的我，<br/>和我眼中的自己</h1>
+      <p class="lead">邀请家人、朋友、同事匿名评价你，再对照自己的打分。
+        用六个维度、五类隐喻投射，<span class="tagline">看见认知之间的缝隙</span>。</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="SV.go('self-guide')">开始自我评估</button>
+        <button class="btn btn-ghost" onclick="SV.go('peer-enter')">我是来填评价的 →</button>
+      </div>
+      <p class="note" style="margin-top:18px">全部匿名 · 好友不知彼此 · 你只看到聚合结果</p>
+      <p class="note" style="margin-top:14px"><button class="linklike" onclick="SV.go('mine-evals')">📋 查看我的评价记录</button></p>
+    </div>
+  </section>
+
+  <!-- 自评引导 -->
+  <section class="view" id="view-self-guide">
+    <div class="hero"><h1 style="font-size:30px">开始之前</h1></div>
+    <div class="card">
+      <ul class="guide-list">
+        <li><span class="n">01</span><div class="t"><b>先评自己</b>18 道题 + 标签 + 5 类隐喻投射，约 5 分钟。</div></li>
+        <li><span class="n">02</span><div class="t"><b>生成专属链接</b>发给不同圈层的朋友，他们匿名填你。</div></li>
+        <li><span class="n">03</span><div class="t"><b>对照结果</b>哑铃图、乔哈里窗、圈层反差、隐喻对比，逐层展开。</div></li>
+      </ul>
+      <p class="note foot">题目不标注维度名称，是为了避免你顺着"社会期望"去修饰答案——我们想看真实的你。</p>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-block" onclick="SV.startSelf()">我准备好了，开始</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 自评测评 -->
+  <section class="view" id="view-self-quiz">
+    <div class="quiz-wrap">
+      <div class="stepper" id="self-steps"></div>
+      <div class="progress"><i id="selfq-prog"></i></div>
+      <div class="progress-label" id="selfq-label"></div>
+      <div id="selfq-body"></div>
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" id="selfq-prev" onclick="SV.selfQuizPrev()">上一题</button>
+        <button class="btn btn-primary" id="selfq-next" onclick="SV.selfQuizNext()">下一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 自评标签 -->
+  <section class="view" id="view-self-tags">
+    <div class="subhead"><h2>用几个词形容自己</h2></div>
+    <p class="sec-note">选出你觉得贴合自己的标签（可多选）。</p>
+    <div class="stepper" id="self-steps"></div>
+    <div class="chips" id="selftags-body"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="SV.go('self-quiz')">返回</button>
+      <button class="btn btn-primary" onclick="SV.saveSelfTags()">下一步</button>
+    </div>
+  </section>
+
+  <!-- 自评隐喻 -->
+  <section class="view" id="view-self-metaphor">
+    <div class="subhead"><h2>如果我是……</h2></div>
+    <p class="sec-note">凭直觉选。也可以留一句话，说说为什么。</p>
+    <div class="stepper" id="self-steps"></div>
+    <div id="selfmet-body"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="SV.go('self-tags')">返回</button>
+      <button class="btn btn-primary" onclick="SV.saveSelfMetaphor()">完成自评 →</button>
+    </div>
+  </section>
+
+  <!-- 自评完成 -->
+  <section class="view" id="view-self-done">
+    <div class="done">
+      <div class="check">✓</div>
+      <h1 style="font-size:28px">自评已完成</h1>
+      <p class="lead" style="color:var(--muted)">下一步：把链接发出去，等朋友们来填。</p>
+      <ul class="summary-list" id="selfdone-sum"></ul>
+      <div class="stack-btns">
+        <button class="btn btn-primary btn-block" onclick="SV.go('invite')">生成我的专属链接</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 邀请 -->
+  <section class="view" id="view-invite">
+    <div class="subhead"><h2>邀请朋友评价你</h2></div>
+    <p class="sec-note">复制下面的链接发给朋友。他们打开即可匿名填写，结果只聚合给你。</p>
+    <div class="card">
+      <div class="share-box" id="invite-url">（生成中…）</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="SV.copyInvite()">复制链接</button>
+      </div>
+      <div class="copy-ok" id="invite-copyok">已复制 ✓</div>
+      <div class="cloud-warn" id="invite-cloudwarn" style="display:none"></div>
+      <p class="note foot">好友通过你分享的链接匿名提交，数据实时存入云端并跨设备聚合到你的结果。</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="SV.go('self-done')">返回</button>
+      <button class="btn btn-primary" onclick="SV.go('result-overview')">查看我的结果</button>
+    </div>
+  </section>
+
+  <!-- 好友入口：贴链接 / 选历史邀请 -->
+  <section class="view" id="view-peer-enter">
+    <div class="hero">
+      <h1 style="font-size:30px">收到了朋友邀请？</h1>
+      <p class="lead">把你收到的链接粘到下面，或从你之前收到的邀请里挑一个。</p>
+    </div>
+    <div class="card">
+      <div class="subhead" style="padding:0"><h2 style="font-size:18px">粘贴朋友分享的链接</h2></div>
+      <p class="sec-note">像这样：<code>https://…/index.html?s=a3k9mz2b</code> 或 <code>#peer?s=a3k9mz2b</code></p>
+      <input id="peerenter-input" class="peer-input" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+             placeholder="在这里粘贴链接" />
+      <div id="peerenter-err" class="peer-warn" style="display:none"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-block" onclick="SV.peerEnterOpen()">打开这份评价</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="subhead" style="padding:0"><h2 style="font-size:18px">或从你收到的邀请里挑一个</h2></div>
+      <p class="sec-note">你之前通过本浏览器打开过的邀请都会留在这里，点一下直接接着填。</p>
+      <div id="peerenter-list"></div>
+    </div>
+  </section>
+
+  <!-- 好友落地 -->
+  <section class="view" id="view-peer-land">
+    <div class="hero"><h1 style="font-size:30px">有人邀请你评价 TA</h1>
+      <p class="lead">你的回答完全匿名，TA 也不会知道是谁填的。凭印象选就好。</p></div>
+    <div class="card">
+      <div class="subhead" style="padding:0"><h2 style="font-size:20px">你和 TA 是？</h2></div>
+      <div class="chips" id="peercircle-body"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-block" id="peerland-go" onclick="SV.peerStart()" disabled>开始评价</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 好友测评 -->
+  <section class="view" id="view-peer-quiz">
+    <div class="quiz-wrap">
+      <div class="stepper" id="peer-steps"></div>
+      <div class="progress"><i id="peerq-prog"></i></div>
+      <div class="progress-label" id="peerq-label"></div>
+      <div id="peerq-body"></div>
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" id="peerq-prev" onclick="SV.peerQuizPrev()">上一题</button>
+        <button class="btn btn-primary" id="peerq-next" onclick="SV.peerQuizNext()">下一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 好友标签 -->
+  <section class="view" id="view-peer-tags">
+    <div class="subhead"><h2>用几个词形容 TA</h2></div>
+    <p class="sec-note">选出你觉得贴合 TA 的标签（可多选）。</p>
+    <div class="stepper" id="peer-steps"></div>
+    <div class="chips" id="peertags-body"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="SV.go('peer-quiz')">返回</button>
+      <button class="btn btn-primary" onclick="SV.savePeerTags()">下一步</button>
+    </div>
+  </section>
+
+  <!-- 好友隐喻 -->
+  <section class="view" id="view-peer-metaphor">
+    <div class="subhead"><h2>如果 TA 是……</h2></div>
+    <p class="sec-note">凭直觉选，也可以留一句话。</p>
+    <div class="stepper" id="peer-steps"></div>
+    <div id="peermet-body"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="SV.go('peer-tags')">返回</button>
+      <button class="btn btn-primary" onclick="SV.savePeerMetaphor()">提交评价</button>
+    </div>
+  </section>
+
+  <!-- 好友完成 -->
+  <section class="view" id="view-peer-done">
+    <div class="done">
+      <div class="check">✓</div>
+      <h1 style="font-size:26px">评价已提交</h1>
+      <p class="lead" style="color:var(--muted)">谢谢你。TA 只会看到聚合后的印象，不会知道是你。</p>
+      <div class="stack-btns">
+        <button class="btn btn-ghost btn-block" onclick="SV.go('mine-evals')">查看我的评价记录</button>
+        <button class="btn btn-ghost btn-block" onclick="SV.go('launch')">回到首页</button>
+        <button class="btn btn-primary btn-block" onclick="SV.go('self-guide')">我也想测测自己</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 我的评价（评价者本地历史工作台） -->
+  <section class="view" id="view-mine-evals">
+    <div class="hero"><h1 style="font-size:30px">我的评价</h1>
+      <p class="lead">你通过朋友分享的链接匿名填写过的评价，都会留在这里。可随时回看，或重新评价。</p></div>
+    <div class="card" id="mine-idcard">
+      <div class="subhead" style="padding:0"><h2 style="font-size:18px">你的匿名身份</h2></div>
+      <p class="note">编号：<code id="mine-rid">—</code>（本机生成，不关联真人）</p>
+      <label class="mine-name-label">给自己起个昵称（可选，仅本机显示，不会发给任何人）：
+        <input id="mine-name" class="mine-name-input" type="text" maxlength="20" placeholder="例如：小评" onchange="SV.setMyName(this.value)" />
+      </label>
+    </div>
+    <div id="mine-list"></div>
+  </section>
+
+  <!-- 结果总览 -->
+  <section class="view" id="view-result-overview">
+    <div class="res-head">
+      <p class="eyebrow">Result</p>
+      <h1>你和他人的认知差</h1>
+      <p class="lead" id="res-lead">先看差异指数，再逐层展开。</p>
+    </div>
+    <div class="overview-hero">
+      <img src="assets/overview-hero.png" alt="认知之镜插画：众人轮廓围绕一面镜形，水彩珊瑚与深蓝墨线" />
+      <svg class="overview-hero-spike" viewBox="0 0 24 24" aria-hidden="true"><use href="#spike"/></svg>
+    </div>
+    <div class="diff-badge">
+      <div class="diff-top"><span class="num" id="res-diff">—</span><button class="info-btn" onclick="SV.openModal('diff')" aria-label="这是什么">?</button></div>
+      <span class="lab">认知差异指数 / 100（越高，自我与他人印象越不同）</span>
+    </div>
+    <div class="res-nav" id="res-nav"></div>
+    <p class="note foot" id="res-foot"></p>
+  </section>
+
+  <!-- 结果：维度雷达 + 解读 -->
+  <section class="view" id="view-result-dims">
+    <div class="subhead"><h2>六个维度：你 vs 他人</h2><div class="subhead-actions"><button class="info-btn" onclick="SV.openModal('dims')" aria-label="说明">?</button><button class="back" onclick="SV.go('result-overview')">← 总览</button></div></div>
+    <p class="sec-note">同一组六个维度，自评（珊瑚）与他评均值（深蓝）包成的两块面积，缺口处就是认知差。</p>
+    <div class="card radar-card">
+      <div class="legend"><span><i class="s"></i>自评</span><span><i class="p"></i>他人均值</span></div>
+      <svg class="radar-svg" id="radar" viewBox="0 0 320 300" aria-label="六维认知雷达图"></svg>
+    </div>
+    <div class="ann-wrap" id="dims-analysis"></div>
+    <div class="card">
+      <div class="legend"><span><i class="s"></i>自评</span><span><i class="p"></i>他人均值</span></div>
+      <div class="dumbbell" id="dims-body"></div>
+    </div>
+    <div id="dims-insight"></div>
+  </section>
+
+  <!-- 结果：乔哈里 -->
+  <section class="view" id="view-result-johari">
+    <div class="subhead"><h2>乔哈里之窗</h2><div class="subhead-actions"><button class="info-btn" onclick="SV.openModal('johari')" aria-label="说明">?</button><button class="back" onclick="SV.go('result-overview')">← 总览</button></div></div>
+    <div class="johari-lead">
+      <div class="eyebrow">Johari Window</div>
+      <h3 class="johari-title">你和他人<br/>共同看见的，<br/>与错过的</h3>
+      <p class="johari-intro">把六个维度放进四象限：横轴是"你自己怎么看"，纵轴是"别人怎么看"。落在不同格子里的，就是认知的共识与缝隙。</p>
+    </div>
+    <div class="jgrid" id="johari-body"></div>
+    <p class="jhint">盲区＝别人比你更看重的闪光点；隐藏区＝你给自己的评价别人没接收到。<br/>这两格，正是"镜中我"最想递给你的部分。</p>
+    <div id="johari-insight"></div>
+  </section>
+
+  <!-- 结果：圈层 -->
+  <section class="view" id="view-result-circles">
+    <div class="subhead"><h2>不同圈层的你</h2><button class="back" onclick="SV.go('result-overview')">← 总览</button></div>
+    <div class="johari-lead" style="padding-bottom:4px">
+      <div class="eyebrow">关系远近 · 认知差异</div>
+      <h3 class="johari-title">不同的人<br/>看到不同的你</h3>
+    </div>
+    <p class="sec-note">谁最像你眼里的自己？谁和你差距最大？</p>
+    <div id="circles-body"></div>
+    <div class="card">
+      <div class="eyebrow" style="margin-bottom:4px">Cross-circle Heatmap</div>
+      <h3 class="johari-title" style="font-size:21px;margin-bottom:4px">谁和你的画像最像？</h3>
+      <p class="muted" style="font-size:12.5px;line-height:1.6;color:var(--muted);margin:0 0 4px">同一维度，不同圈层的看法差多少。颜色越深，偏差越大。</p>
+      <div id="heat-body"></div>
+    </div>
+  </section>
+
+  <!-- 结果：标签 -->
+  <section class="view" id="view-result-tags">
+    <div class="subhead"><h2>朋友给你的标签</h2><button class="back" onclick="SV.go('result-overview')">← 总览</button></div>
+    <div class="johari-lead">
+      <div class="eyebrow">印象词汇</div>
+      <h3 class="johari-title">你形容自己，<br/>他们形容你</h3>
+    </div>
+    <div id="tags-body"></div>
+  </section>
+
+  <!-- 结果：隐喻 -->
+  <section class="view" id="view-result-metaphor">
+    <div class="subhead"><h2>隐喻对照</h2><button class="back" onclick="SV.go('result-overview')">← 总览</button></div>
+    <p class="sec-note">你选的投射，和各圈层眼里的你，是否一致？</p>
+    <div id="metcmp-body"></div>
+  </section>
+
+  <!-- 结果：评价墙 -->
+  <section class="view" id="view-result-wall">
+    <div class="subhead"><h2>评价墙</h2><div class="subhead-actions"><button class="info-btn" onclick="SV.openModal('wall')" aria-label="说明">?</button><button class="back" onclick="SV.go('result-overview')">← 总览</button></div></div>
+    <p class="sec-note">每位朋友的隐喻印象（匿名聚合）。</p>
+    <div class="wall-hero"><img src="assets/wall-hero.png" alt="隐喻印象插画：水彩色块、动物剪影、季节符号" /></div>
+    <div class="wall" id="wall-body"></div>
+  </section>
+
+</div>
+
+  <!-- 底部结果切换栏（精炼自原型图左侧"结果"分组） -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab-entry" data-view="result-overview">查看结果 →</button>
+    <span class="tab-pages">
+      <button data-view="result-overview">总览</button>
+      <button data-view="result-dims">维度</button>
+      <button data-view="result-johari">乔哈里</button>
+      <button data-view="result-circles">圈层</button>
+      <button data-view="result-tags">标签</button>
+      <button data-view="result-metaphor">隐喻</button>
+      <button data-view="result-wall">评价墙</button>
+    </span>
+  </nav>
+
+  <!-- 通用模态弹窗（Claude 风） -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-mask" onclick="SV.closeModal()"></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" onclick="SV.closeModal()" aria-label="关闭">×</button>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 登录 / 注册弹窗 -->
+  <div class="modal" id="auth-modal" aria-hidden="true">
+    <div class="modal-mask" onclick="AUTH.close()"></div>
+    <div class="modal-card auth-card" role="dialog" aria-modal="true">
+      <button class="modal-close" onclick="AUTH.close()" aria-label="关闭">×</button>
+      <div class="auth-head">
+        <svg class="spike spike-coral" viewBox="0 0 24 24" aria-hidden="true"><use href="#spike"/></svg>
+        <h3 id="auth-title">登录镜中我</h3>
+        <p class="auth-sub" id="auth-sub">登录后即可创建测评、邀请好友、查看你的认知画像。</p>
+      </div>
+      <div class="auth-err" id="auth-err" style="display:none"></div>
+      <label class="auth-field">用户名
+        <input id="auth-user" type="text" autocomplete="username" maxlength="24" placeholder="给自己起个代号" />
+      </label>
+      <label class="auth-field">密码
+        <input id="auth-pass" type="password" autocomplete="current-password" placeholder="至少 6 位" onkeydown="if(event.key==='Enter')AUTH.submit()" />
+      </label>
+      <button class="btn btn-primary btn-block" id="auth-submit" onclick="AUTH.submit()">登录</button>
+      <button class="btn btn-ghost btn-block" id="auth-toggle" onclick="AUTH.toggleMode()">没有账号？去注册</button>
+      <p class="auth-note">账号仅用于区分你和你的好友（数据归属）。展示全程匿名：好友以「朋友1 / 朋友2…」显示，绝不暴露用户名或 ID。</p>
+    </div>
+  </div>
+
+<script src="js/config.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/store.js?v=5"></script>
+<script src="js/auth.js?v=2"></script>
+<script src="js/analyze.js?v=3"></script>
+<script src="js/app.js?v=16"></script>
+</body>
+</html>

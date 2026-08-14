@@ -1,0 +1,9 @@
+# 非部署文件（调试页 / SQL / 其他平台指南）
+supabase-check.html
+supabase-schema.sql
+腾讯云 CloudBase 配置指南.md
+
+# 系统 / 编辑器产物
+.DS_Store
+Thumbs.db
+*.log
